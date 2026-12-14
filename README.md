@@ -12,7 +12,15 @@ A production-style **HR backend** built with **Java 17 & Spring Boot 3**. It man
 
 ---
 
-## Try it in 2 minutes
+## Live demo
+
+The API is deployed and ready to test in your browser, no setup needed:
+
+**Swagger UI: [http://13.53.212.231:8081/swagger-ui/swagger-ui/index.html](http://13.53.212.231:8081/swagger-ui/swagger-ui/index.html)**
+
+Log in with one of the [demo accounts](#demo-accounts) below, e.g. `admin@demo.com` / `Admin123!`.
+
+## Run it locally
 
 ```bash
 git clone https://github.com/Qoxxoraliyev/employee-management.git
