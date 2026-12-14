@@ -1,257 +1,138 @@
-Employee Management System
+# Employee Management System — REST API
 
-A comprehensive Employee Management REST API built with Spring Boot 3.
-This system provides secure employee, department, salary, and document management with JWT-based authentication, role-based authorization, Swagger API documentation, Docker support, and fully tested services (Mockito & Testcontainers).
+A production-style **HR backend** built with **Java 17 & Spring Boot 3**. It manages employees, departments, salaries and employee documents, secured with **JWT authentication (access + refresh tokens)** and **role-based access control**. It ships with **Docker Compose**, **Swagger UI** and **ready-to-use demo accounts**.
 
-🚀 Features
-🔐 Security
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+![JWT](https://img.shields.io/badge/Auth-JWT-black)
 
-JWT Authentication & Authorization
+![Swagger overview](docs/screenshots/01-swagger-overview.png)
 
-Role-based access control (ADMIN, HR, MANAGER)
+---
 
-Spring Security Filter Chain
+## Try it in 2 minutes
 
-Custom JWT authentication filter
+```bash
+git clone https://github.com/Qoxxoraliyev/employee-management.git
+cd employee-management
+docker compose up -d --build
+```
 
-BCrypt password encoding
+Open **http://localhost:8081/swagger-ui/index.html**
 
-👥 User Management
+### Demo accounts
 
-Create, update, delete users
+They are created automatically on startup, along with sample departments, employees and salary records.
 
-Generate JWT tokens
+| Role | Email | Password | What it can do |
+|------|-------|----------|----------------|
+| **ADMIN** | `admin@demo.com` | `Admin123!` | Full access: create / update / delete everything, manage users |
+| **MANAGER** (demo user) | `user@demo.com` | `User123!` | Read-only: view employees, departments, statistics |
 
-Search users by username or role
+1. Call `POST /api/users/login` with one of the accounts above.
+2. Copy `accessToken` from the response.
+3. Click **Authorize** in Swagger and paste the token.
 
-Count total users
+Log in as the demo user and try `POST /api/departments/create`: you get **403 Forbidden**. That is role-based access control at work.
 
-🧑‍💼 Employee Management
+![Authorized request](docs/screenshots/02-authorized-request.png)
 
-Full CRUD operations
+---
 
-Advanced employee search (name, department, status, age range)
+## Features
 
-Pagination & sorting
+**Authentication & security**
+- JWT access tokens + refresh tokens (`/login`, `/refresh`, `/logout`)
+- Role-based authorization: `ADMIN`, `HR`, `MANAGER`
+- BCrypt password hashing, stateless Spring Security filter chain
+- Consistent JSON error responses (400 / 401 / 403 / 404) via a global exception handler
+- Demo accounts are protected from being modified or deleted
 
-Salary-based filtering
+**Employees (23 endpoints)**
+- CRUD with validation
+- Advanced search with JPA Specifications: name, department, status, gender, age range, salary
+- Pagination & sorting
+- Statistics: total count, active percentage, new hires this month, top salaries, age calculation
 
-Employee statistics:
+**Departments (10 endpoints)**
+- CRUD, search, employee count per department
+- Salary statistics (min / max / avg), yearly stats, filter by manager
 
-Total employees
+**Salaries (19 endpoints)**
+- Salary records with bonuses and currency
+- Top 10 salaries / bonuses, monthly stats, date and amount range queries
+- Per-employee and per-department analytics
 
-Active employee percentage
+**Employee documents (5 endpoints)**
+- Upload, list, download and delete files (multipart, 10 MB limit)
+- Persistent storage through a Docker volume
 
-New employees in last 30 days
+**68 REST endpoints in total**, all documented with OpenAPI 3 / Swagger UI.
 
-Employee age calculation
+---
 
-🏢 Department Management
+## Tech stack
 
-Create, update, delete departments
+| Layer | Technology |
+|-------|------------|
+| Language | Java 17 |
+| Framework | Spring Boot 3.2 (Web, Data JPA, Security, Validation) |
+| Database | PostgreSQL 15, Hibernate |
+| Auth | JWT (jjwt), BCrypt |
+| API docs | SpringDoc OpenAPI 3 / Swagger UI |
+| Testing | JUnit 5, Mockito, Testcontainers |
+| Build | Gradle |
+| DevOps | Docker (multi-stage build, non-root user), Docker Compose with health checks |
 
-Search by name
+---
 
-Employee count per department
+## Architecture
 
-Department statistics:
+```
+controller  →  service  →  repository  →  PostgreSQL
+    │             │
+   DTOs        mappers, business validation
+    │
+security (JWT filter, UserDetailsService, role rules)
+```
 
-Min / Max / Avg salary
-
-Employee count
-
-Position count
-
-Yearly statistics
-
-Manager-based department filtering
-
-💰 Salary Management
-
-Salary CRUD
-
-Bonus management
-
-Salary history per employee
-
-Salary statistics:
-
-Min / Max / Avg salary
-
-Top 10 highest salaries
-
-Top 10 highest bonuses
-
-Monthly salary statistics
-
-Department & date-range based queries
-
-PDF salary report generation
-
-📁 Employee Document Management
-
-Upload employee documents
-
-Categorize documents
-
-Download documents
-
-Delete documents
-
-File storage inside Docker container
-
-📚 API Documentation
-
-Swagger UI (OpenAPI 3)
-
-JWT authentication supported in Swagger
-
-🛠 Tech Stack
-Category	Technology
-Language	Java 17
-Framework	Spring Boot 3.2.5
-Security	Spring Security + JWT
-Database	PostgreSQL
-ORM	Spring Data JPA (Hibernate)
-Validation	Jakarta Validation
-Documentation	SpringDoc OpenAPI
-Testing	JUnit 5, Mockito, Testcontainers
-PDF	OpenPDF
-Build Tool	Gradle
-Containerization	Docker
-🔑 Authentication & Authorization
-JWT Flow
-
-User logs in via /api/users/generateToken
-
-JWT token is returned
-
-Token must be sent in header:
-
-Authorization: Bearer <JWT_TOKEN>
-
-Roles
-
-ADMIN – Full access
-
-HR – Employee & salary access
-
-MANAGER – Read-only employee & department stats
-
-📦 API Endpoints (Overview)
-Users
-
-POST /api/users
-
-POST /api/users/generateToken
-
-GET /api/users
-
-GET /api/users/by-username
-
-GET /api/users/by-role
-
-DELETE /api/users/{id}
-
-Employees
-
-POST /api/employees/save
-
-PUT /api/employees/{id}
-
-GET /api/employees
-
-GET /api/employees/advanced-search
-
-GET /api/employees/paging
-
-DELETE /api/employees/{id}
-
-Departments
-
-POST /api/departments/create
-
-PUT /api/departments/update/{id}
-
-GET /api/departments/all
-
-GET /api/departments/{id}/stats
-
-DELETE /api/departments/delete/{id}
-
-Salaries
-
-POST /api/salaries
-
-PUT /api/salaries/{id}/bonus
-
-GET /api/salaries/top10
-
-GET /api/salaries/monthly-stats
-
-DELETE /api/salaries/{id}
-
-Documents
-
-POST /api/employees/{employeeId}/documents/upload
-
-GET /api/employees/{employeeId}/documents/list
-
-GET /api/employees/{employeeId}/documents/file/{documentId}/download
-
-DELETE /api/employees/{employeeId}/documents/{documentId}
-
-🧪 Testing
-
-Unit Tests
-
-Service layer tested using Mockito
-
-Controllers tested with mocked dependencies
-
-Integration Tests
-
-PostgreSQL via Testcontainers
-
-Real database behavior validation
-
-Transaction rollback after each test
-
-🐳 Docker Support
-Build Image
-docker build -t employee-management .
-
-Run Container
-docker run -p 8080:8080 employee-management
-
-File Upload Directory
-/app/uploads
-
-⚙ Configuration
-application.yml
-server:
-  port: 8080
-
-spring:
-  datasource:
-    url: jdbc:postgresql://postgres:5432/employee_management
-    username: mohirdev
-    password: 123
-
-jwt:
-  secret: verylongsecretkey-shouldbeatleast32characters!!
-
-📖 Swagger UI
-
-Access API documentation at:
-
-http://localhost:8081/swagger-ui/index.html
-
-
-JWT authentication is fully supported inside Swagger UI.
-
-👨‍💻 Author
-
-Ruslan
-Java Backend Developer
-📧 javabackenddeveloperbro@gmail.com
+- **Layered architecture** with DTOs and mappers, so entities are never exposed directly
+- **JPA Specifications** for dynamic filtering
+- **Global exception handling** with custom domain exceptions
+- **Data seeder** (`DemoDataSeeder`) for instant demos; disable it with `APP_DEMO_ENABLED=false`
+
+```
+src/main/java/com/muhammadali/employee_management
+├── config/          # demo data seeder
+├── controller/      # REST controllers
+├── dto/             # request / response DTOs
+├── entity/          # JPA entities
+├── exceptions/      # custom exceptions + global handler
+├── mapper/          # entity <-> DTO mappers
+├── repository/      # Spring Data JPA repositories
+├── security/        # JWT, Spring Security, OpenAPI config
+├── service/         # business logic
+└── specification/   # dynamic search queries
+```
+
+---
+
+## Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://postgres:5432/employee_management` | Database URL |
+| `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | set in `docker-compose.yml` | DB credentials |
+| `APP_DEMO_ENABLED` | `true` | Seed demo accounts and sample data |
+
+---
+
+## Author
+
+**Muhammadali Qoxxoraliyev**, Java Backend Developer (Spring Boot, PostgreSQL, Docker)
+
+- GitHub: [@Qoxxoraliyev](https://github.com/Qoxxoraliyev)
+
+I build secure, well-documented REST APIs and backend systems. If you need a similar backend for your business, feel free to reach out on Upwork.

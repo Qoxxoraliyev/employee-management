@@ -37,7 +37,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/login").permitAll()
                         .requestMatchers("/api/users/refresh").permitAll()
                         .requestMatchers("/api/users/logout").authenticated()
-                        .requestMatchers("/api/users").permitAll()
+                        .requestMatchers("/api/users").hasAuthority("ADMIN")
                         .requestMatchers("/api/users/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/employees/save").hasAuthority("ADMIN")
                         .requestMatchers("/api/employees/*").hasAuthority("ADMIN")

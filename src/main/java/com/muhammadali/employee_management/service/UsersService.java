@@ -1,9 +1,11 @@
 package com.muhammadali.employee_management.service;
+import com.muhammadali.employee_management.config.DemoDataSeeder;
 import com.muhammadali.employee_management.dto.UsersRequestDTO;
 import com.muhammadali.employee_management.dto.UsersResponseDTO;
 import com.muhammadali.employee_management.entity.Employee;
 import com.muhammadali.employee_management.entity.Role;
 import com.muhammadali.employee_management.entity.Users;
+import com.muhammadali.employee_management.exceptions.BusinessValidationException;
 import com.muhammadali.employee_management.exceptions.ResourceAlreadyExistsException;
 import com.muhammadali.employee_management.exceptions.ResourceNotFoundException;
 import com.muhammadali.employee_management.mapper.UsersMapper;
@@ -68,6 +70,7 @@ public class UsersService {
     @Transactional
     public UsersResponseDTO update(Long id, UsersRequestDTO dto) {
         Users users = getUserById(id);
+        ensureNotDemoAccount(users);
        // Employee employee = getEmployeeById(dto.employeeId());
         Role role = getRoleById(dto.roleId());
         userRepository.findByUsername(dto.username())
@@ -116,7 +119,18 @@ public class UsersService {
         if (!userRepository.existsById(id)) {
             throw new ResourceNotFoundException("User", "id", id);
         }
+        userRepository.findById(id).ifPresent(this::ensureNotDemoAccount);
         userRepository.deleteById(id);
+    }
+
+
+    /** Keeps the public demo usable: demo accounts cannot be modified or removed via the API. */
+    private void ensureNotDemoAccount(Users user) {
+        String email = user.getEmail();
+        if (DemoDataSeeder.DEMO_ADMIN_EMAIL.equalsIgnoreCase(email)
+                || DemoDataSeeder.DEMO_USER_EMAIL.equalsIgnoreCase(email)) {
+            throw new BusinessValidationException("Demo accounts are read-only and cannot be modified or deleted");
+        }
     }
 
 

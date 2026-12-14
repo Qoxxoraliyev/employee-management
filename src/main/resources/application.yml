@@ -31,3 +31,7 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui/index.html
+# Seeds demo accounts (admin@demo.com / user@demo.com) and sample data on startup.
+app:
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}

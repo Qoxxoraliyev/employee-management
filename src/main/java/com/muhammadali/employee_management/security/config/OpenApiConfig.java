@@ -13,10 +13,21 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "Employee Management API",
                 version = "1.0",
-                description = "API documentation for the Employee Management System",
+                description = """
+                        REST API for managing employees, departments, salaries and documents \
+                        with JWT authentication and role-based access control.
+
+                        **Demo accounts** – log in via `POST /api/users/login`, copy `accessToken`, \
+                        then click **Authorize**:
+
+                        | Role | Email | Password | Access |
+                        |------|-------|----------|--------|
+                        | ADMIN | `admin@demo.com` | `Admin123!` | Full access |
+                        | MANAGER | `user@demo.com` | `User123!` | Read-only |
+                        """,
                 contact = @Contact(
-                        name = "Ruslan",
-                        email = " javabackenddeveloperbro@gmail.com"
+                        name = "Muhammadali Qoxxoraliyev",
+                        url = "https://github.com/Qoxxoraliyev"
                 )
         ),
         security = {
